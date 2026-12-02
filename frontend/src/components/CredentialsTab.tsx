@@ -19,7 +19,7 @@ interface CredentialsTabProps {
 export default function CredentialsTab({ currentUser }: CredentialsTabProps) {
   const [info, setInfo] = useState<CredentialsInfo | null>(null);
   const [geminiKey, setGeminiKey] = useState('');
-  const [geminiModel, setGeminiModel] = useState('gemini-2.5-flash');
+  const [geminiModel, setGeminiModel] = useState('gemini-4-hydrogen');
   const [usdaKey, setUsdaKey] = useState('DEMO_KEY');
   const [mostrarChaveGemini, setMostrarChaveGemini] = useState(false);
   const [mostrarSenhasLocais, setMostrarSenhasLocais] = useState(true);
@@ -34,7 +34,7 @@ export default function CredentialsTab({ currentUser }: CredentialsTabProps) {
     const res = await api.getCredentials();
     setInfo(res);
     setGeminiKey(res.gemini.chave_atual || '');
-    setGeminiModel(res.gemini.modelo || 'gemini-2.5-flash');
+    setGeminiModel(res.gemini.modelo || 'gemini-4-hydrogen');
     setUsdaKey(res.usda_api_key || 'DEMO_KEY');
   };
 
@@ -148,9 +148,11 @@ export default function CredentialsTab({ currentUser }: CredentialsTabProps) {
                   onChange={(e) => setGeminiModel(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-900"
                 >
-                  <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado)</option>
-                  <option value="gemini-2.5-pro">gemini-2.5-pro (Raciocínio Profundo)</option>
-                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado — Rápido + Failover Automático)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra Rápido — Alta Disponibilidade)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Hydrogen)</option>
+                  <option value="gemini-4-argon">gemini-4-argon (Gemini 4 Argon — Tier Pago)</option>
+                  <option value="gemini-4-carbon">gemini-4-carbon (Gemini 4 Carbon — Tier Pago)</option>
                 </select>
               </div>
 

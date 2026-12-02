@@ -3,9 +3,11 @@ from __future__ import annotations
 from typing import Any
 
 import httpx
+from google import genai
+from google.genai import types
 from sqlalchemy.orm import Session
 
-from ..config import get_gemini_credentials
+from ..config import get_gemini_credentials, normalize_gemini_model
 from ..models import CepaProbiotica, Estudo, IngredienteFormulacao, PrototipoSobremesa
 from ..schemas import ChatRequest
 from .evaluator import evaluate_prototype_formula
@@ -25,10 +27,81 @@ REGRAS OBRIGATÓRIAS DE ENGENHARIA E RIGOR CIENTÍFICO:
 5. Ao avaliar um protótipo, comente: (a) Aderência de Mercado & Tendências, (b) Gosto e Aceitação Sensorial dos Consumidores, (c) Sinergia de Ingredientes e Cepa Probiótica, e (d) Viabilidade de Custos vs. Preço-Alvo."""
 
 
+def _extract_interaction_text(interaction: Any) -> str:
+    texto = getattr(interaction, "output_text", None)
+    if texto:
+        return str(texto).strip()
+    steps = getattr(interaction, "steps", None) or []
+    partes: list[str] = []
+    for step in steps:
+        if getattr(step, "type", None) == "model_output":
+            for item in getattr(step, "content", None) or []:
+                if getattr(item, "type", None) == "text" and getattr(item, "text", None):
+                    partes.append(str(item.text))
+    return "\n".join(partes).strip()
+
+
+def _build_genai_client(api_key: str, timeout_sec: float = 25.0) -> genai.Client:
+    # Força transporte IPv4 (evita hang de IPv6 em containers Docker Desktop)
+    # e desativa longos loops de retry em 503 para permitir failover imediato entre modelos.
+    hc = httpx.Client(
+        transport=httpx.HTTPTransport(local_address="0.0.0.0", retries=0),
+        timeout=timeout_sec,
+    )
+    http_opts = types.HttpOptions(
+        httpx_client=hc,
+        retry_options=types.HttpRetryOptions(attempts=1),
+    )
+    return genai.Client(api_key=api_key, http_options=http_opts)
+
+
+def _invoke_gemini_interaction(
+    api_key: str,
+    model: str,
+    prompt_input: str,
+    system_instruction: str | None = None,
+    timeout_sec: float = 28.0,
+) -> tuple[str, str, bool]:
+    """
+    Executa chamada via Interactions API oficial (google-genai >= 3.5.0).
+    Retorna (texto_gerado, modelo_efetivamente_utilizado, houve_failover).
+    """
+    normalized = normalize_gemini_model(model)
+    candidatos = [normalized]
+    for fallback_model in ("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-4-hydrogen"):
+        if fallback_model not in candidatos:
+            candidatos.append(fallback_model)
+
+    client = _build_genai_client(api_key=api_key, timeout_sec=timeout_sec)
+    ultimo_erro: Exception | None = None
+
+    for idx, candidate_model in enumerate(candidatos):
+        try:
+            kwargs: dict[str, Any] = {
+                "model": candidate_model,
+                "input": prompt_input,
+            }
+            if system_instruction:
+                kwargs["system_instruction"] = system_instruction
+
+            interaction = client.interactions.create(**kwargs)
+            texto = _extract_interaction_text(interaction)
+            if texto:
+                return texto, candidate_model, idx > 0
+        except Exception as exc:
+            ultimo_erro = exc
+            msg_lower = str(exc).lower()
+            if "api_key_invalid" in msg_lower or "api key not valid" in msg_lower:
+                break
+            continue
+
+    raise RuntimeError(str(ultimo_erro) if ultimo_erro else "Sem resposta do modelo Gemini.")
+
+
 def test_gemini_connection(api_key: str | None = None, model: str | None = None) -> dict[str, Any]:
     creds = get_gemini_credentials()
     target_key = (api_key if api_key is not None else creds["api_key"]).strip()
-    target_model = (model if model is not None else creds["model"]).strip() or "gemini-2.5-flash"
+    target_model = normalize_gemini_model(model if model is not None else creds["model"])
 
     if not target_key:
         return {
@@ -37,48 +110,28 @@ def test_gemini_connection(api_key: str | None = None, model: str | None = None)
             "mensagem": "Nenhuma GEMINI_API_KEY configurada ainda. Insira sua chave no painel ou no arquivo .env.",
         }
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{target_model}:generateContent"
-    payload = {
-        "contents": [
-            {
-                "role": "user",
-                "parts": [
-                    {
-                        "text": "Responda apenas com 'Conexão BioDessert AI + Gemini ativa!' em uma linha."
-                    }
-                ],
-            }
-        ],
-        "generationConfig": {"maxOutputTokens": 40, "temperature": 0.1},
-    }
     try:
-        with httpx.Client(timeout=10.0) as client:
-            resp = client.post(url, params={"key": target_key}, json=payload)
-            if resp.status_code == 200:
-                data = resp.json()
-                texto = (
-                    data.get("candidates", [{}])[0]
-                    .get("content", {})
-                    .get("parts", [{}])[0]
-                    .get("text", "OK")
-                    .strip()
-                )
-                return {
-                    "conectado": True,
-                    "modelo": target_model,
-                    "mensagem": f"Credencial validada com sucesso no Google Gemini ({target_model}). Resposta: {texto}",
-                }
-            erro_msg = resp.json().get("error", {}).get("message", resp.text[:180])
-            return {
-                "conectado": False,
-                "modelo": target_model,
-                "mensagem": f"Falha ao autenticar no Gemini (HTTP {resp.status_code}): {erro_msg}",
-            }
+        texto, modelo_efetivo, houve_failover = _invoke_gemini_interaction(
+            api_key=target_key,
+            model=target_model,
+            prompt_input="Responda apenas em uma linha: Conexão BioDessert AI + Gemini ativa!",
+            timeout_sec=15.0,
+        )
+        nota_modelo = (
+            f"{modelo_efetivo} (failover automático a partir de {target_model} por alta demanda/tier)"
+            if houve_failover
+            else modelo_efetivo
+        )
+        return {
+            "conectado": True,
+            "modelo": modelo_efetivo,
+            "mensagem": f"Credencial validada com sucesso via Interactions API [{nota_modelo}]. Resposta: {texto}",
+        }
     except Exception as exc:
         return {
             "conectado": False,
             "modelo": target_model,
-            "mensagem": f"Erro de rede ao contatar API do Gemini: {exc}",
+            "mensagem": f"Falha ao autenticar no Gemini ({target_model}): {exc}",
         }
 
 
@@ -227,6 +280,20 @@ def generate_chat_response(db: Session, req: ChatRequest) -> dict[str, Any]:
     if nome_proto and avaliacao_proto:
         contexto_rag += f"=== PROTÓTIPO ATUAL EM AVALIAÇÃO ({nome_proto}) ===\n{avaliacao_proto}\n\n"
 
+    historico_formatado = ""
+    if req.historico:
+        blocos_hist = [
+            f"{'Usuário' if h.role == 'user' else 'BioDessert AI'}: {h.content}"
+            for h in req.historico[-6:]
+        ]
+        historico_formatado = "=== HISTÓRICO RECENTE DA CONVERSA ===\n" + "\n".join(blocos_hist) + "\n\n"
+
+    prompt_completo = (
+        f"CONTEXTO DE DADOS DAS APIS E BANCOS:\n{contexto_rag}"
+        f"{historico_formatado}"
+        f"SOLICITAÇÃO ATUAL DO USUÁRIO:\n{req.mensagem}"
+    )
+
     fontes_consultadas = [
         "PostgreSQL BioDessert DataHub (Frentes A, B e C)",
         off_data.get("fonte", "Open Food Facts API v2"),
@@ -235,53 +302,31 @@ def generate_chat_response(db: Session, req: ChatRequest) -> dict[str, Any]:
     ]
 
     if api_key:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        contents = []
-        for h in req.historico[-6:]:
-            role_gemini = "model" if h.role == "assistant" else "user"
-            contents.append({"role": role_gemini, "parts": [{"text": h.content}]})
-
-        contents.append(
-            {
-                "role": "user",
-                "parts": [
-                    {
-                        "text": f"CONTEXTO DE DADOS DAS APIS E BANCOS:\n{contexto_rag}\n\nSOLICITAÇÃO DO USUÁRIO:\n{req.mensagem}"
-                    }
-                ],
-            }
-        )
-
-        payload = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT_BIODESSERT}]},
-            "contents": contents,
-            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 1400},
-        }
         try:
-            with httpx.Client(timeout=22.0) as client:
-                resp = client.post(url, params={"key": api_key}, json=payload)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    texto_ia = (
-                        data.get("candidates", [{}])[0]
-                        .get("content", {})
-                        .get("parts", [{}])[0]
-                        .get("text", "")
-                        .strip()
-                    )
-                    if texto_ia:
-                        return {
-                            "resposta": texto_ia,
-                            "motor_ia": f"Google Gemini ({model})",
-                            "gemini_ativo": True,
-                            "fontes_consultadas": fontes_consultadas,
-                            "avaliacao_prototipo": avaliacao_proto,
-                            "produtos_mercado": off_data.get("itens", []),
-                        }
-                erro_detalhe = resp.json().get("error", {}).get("message", f"HTTP {resp.status_code}")
-                aviso = f"A chave Gemini retornou '{erro_detalhe}'; exibindo análise estruturada direta do motor BioDessert DataHub."
+            texto_ia, modelo_usado, houve_failover = _invoke_gemini_interaction(
+                api_key=api_key,
+                model=model,
+                prompt_input=prompt_completo,
+                system_instruction=SYSTEM_PROMPT_BIODESSERT,
+                timeout_sec=30.0,
+            )
+            if texto_ia:
+                rotulo_motor = (
+                    f"Google Gemini ({modelo_usado} · failover rápido)"
+                    if houve_failover
+                    else f"Google Gemini ({modelo_usado})"
+                )
+                return {
+                    "resposta": texto_ia,
+                    "motor_ia": rotulo_motor,
+                    "gemini_ativo": True,
+                    "fontes_consultadas": fontes_consultadas,
+                    "avaliacao_prototipo": avaliacao_proto,
+                    "produtos_mercado": off_data.get("itens", []),
+                }
+            aviso = "O Gemini retornou texto vazio; exibindo análise estruturada direta do motor BioDessert DataHub."
         except Exception as exc:
-            aviso = f"Tempo limite/rede ao consultar Gemini ({exc}); exibindo análise estruturada direta do motor BioDessert DataHub."
+            aviso = f"A chamada Gemini retornou '{exc}'; exibindo análise estruturada direta do motor BioDessert DataHub."
     else:
         aviso = (
             "Modo Analítico Local ativo: adicione sua GEMINI_API_KEY na aba 'Credenciais & APIs' "

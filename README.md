@@ -17,7 +17,7 @@ Plataforma full-stack inspirada no **NotCo AI (Giuseppe)** para apoio à Pesquis
 
 | Camada | Tecnologias |
 | :--- | :--- |
-| **Back-end** | Python 3.12+, FastAPI, SQLAlchemy 2.0, Pydantic v2, HTTPX, Google Gemini REST API |
+| **Back-end** | Python 3.12+, FastAPI, SQLAlchemy 2.0, Pydantic v2, Google GenAI SDK (`Interactions API`) |
 | **Banco de Dados** | PostgreSQL 16 (produção/Docker) e suporte a SQLite em testes automatizados (`pytest`) |
 | **Front-end** | React 19, TypeScript, Vite, Tailwind CSS, Recharts, Lucide Icons |
 | **Infra & Qualidade** | Docker, Docker Compose, Pytest, GitHub Actions CI, Conventional Commits |

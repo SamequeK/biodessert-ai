@@ -56,7 +56,7 @@ export const api = {
       {
         method: 'POST',
         body: JSON.stringify(
-          gemini_api_key ? { gemini_api_key, gemini_model: gemini_model || 'gemini-2.5-flash' } : null
+          gemini_api_key ? { gemini_api_key, gemini_model: gemini_model || 'gemini-4-hydrogen' } : null
         ),
       }
     ),

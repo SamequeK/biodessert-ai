@@ -12,7 +12,14 @@ if str(BACKEND_ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.config import normalize_gemini_model  # noqa: E402
 from app.main import app  # noqa: E402
+
+
+def test_deprecated_model_auto_normalization():
+    assert normalize_gemini_model("gemini-2.5-pro") == "gemini-3.8-flash"
+    assert normalize_gemini_model("models/gemini-2.5-flash") == "gemini-3.8-flash"
+    assert normalize_gemini_model("gemini-4-hydrogen") == "gemini-4-hydrogen"
 
 
 def test_health_and_curated_frente_c_endpoints():
@@ -66,7 +73,16 @@ def test_login_and_credentials_visibility():
         assert r_bad.status_code == 401
 
 
-def test_prototype_evaluation_and_chatbot():
+def test_prototype_evaluation_and_chatbot(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.gemini_service.get_gemini_credentials",
+        lambda: {
+            "api_key": "",
+            "model": "gemini-3.8-flash",
+            "source": "teste_unitario",
+            "usda_api_key": "DEMO_KEY",
+        },
+    )
     with TestClient(app) as client:
         proto_payload = {
             "nome": "Pudim Tropical Simbiótico Manga & Coco",

@@ -26,7 +26,7 @@ class LoginResponse(BaseModel):
 
 class GeminiCredentialUpdate(BaseModel):
     gemini_api_key: str = Field(..., description="Chave da API Google Gemini")
-    gemini_model: str = Field(default="gemini-2.5-flash")
+    gemini_model: str = Field(default="gemini-4-hydrogen")
     usda_api_key: str | None = Field(default=None)
 
 

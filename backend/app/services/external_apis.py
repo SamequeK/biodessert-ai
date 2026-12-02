@@ -269,9 +269,9 @@ def get_external_apis_catalog() -> list[dict[str, str]]:
     return [
         {
             "id": "google-gemini",
-            "nome": "Google Gemini API",
+            "nome": "Google Gemini Interactions API",
             "categoria": "IA Generativa & Co-piloto de P&D",
-            "endpoint": f"https://generativelanguage.googleapis.com/v1beta/models/{creds['model']}:generateContent",
+            "endpoint": f"https://generativelanguage.googleapis.com/v1/interactions (modelo: {creds['model']})",
             "autenticacao": "Chave de API do Usuário (GEMINI_API_KEY)",
             "status": "Conectada" if gemini_configured else "Aguardando Chave Gemini",
             "papel_projeto": "Cruza dados das Frentes A, B e C com APIs externas para avaliar protótipos e responder perguntas customizadas.",
