@@ -1,0 +1,69 @@
+name: biodessert-ai
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: biodessert-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-biodessert}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biodessert_dev_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-biodessert_datahub}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - biodessert_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-biodessert} -d ${POSTGRES_DB:-biodessert_datahub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - biodessert-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: biodessert-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-biodessert}:${POSTGRES_PASSWORD:-biodessert_dev_2026}@postgres:5432/${POSTGRES_DB:-biodessert_datahub}
+      CORS_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - biodessert-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: biodessert-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${FRONTEND_PORT:-5174}:5174"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - biodessert-network
+
+volumes:
+  biodessert_pgdata:
+    driver: local
+
+networks:
+  biodessert-network:
+    driver: bridge
