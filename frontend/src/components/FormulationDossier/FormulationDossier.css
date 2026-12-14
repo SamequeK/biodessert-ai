@@ -1,0 +1,157 @@
+.formulation-dossier {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius-sheet);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sheet);
+}
+
+.formulation-dossier__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.formulation-dossier__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+}
+
+.formulation-dossier__strain {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.formulation-dossier__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.formulation-dossier__metric {
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--color-border-subtle);
+}
+
+.formulation-dossier__metric:first-child {
+  padding-left: 0;
+}
+
+.formulation-dossier__metric:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.formulation-dossier__metric-term {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.formulation-dossier__metric-val {
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.formulation-dossier__metric-val--accent {
+  color: var(--color-accent);
+}
+
+.formulation-dossier__metric-unit {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.formulation-dossier__body {
+  margin-top: var(--space-5);
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.formulation-dossier__chart {
+  width: 100%;
+  height: 14rem;
+}
+
+.formulation-dossier__ledger-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.formulation-dossier__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.formulation-dossier__table th,
+.formulation-dossier__table td {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+}
+
+.formulation-dossier__table th:last-child,
+.formulation-dossier__table td:last-child {
+  text-align: right;
+  font-weight: 600;
+}
+
+.formulation-dossier__role {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+.formulation-dossier__notes {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.formulation-dossier__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background-color: var(--color-caution-soft);
+  border: 1px solid var(--color-caution-border);
+  color: var(--color-caution);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+@media (max-width: 820px) {
+  .formulation-dossier__metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .formulation-dossier__metric:nth-child(2) {
+    border-right: none;
+  }
+  .formulation-dossier__body {
+    grid-template-columns: 1fr;
+  }
+}

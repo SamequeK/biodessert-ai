@@ -1,0 +1,72 @@
+:root,
+[data-theme='light'] {
+  --color-bg-canvas: var(--milk-porcelain);
+  --color-bg-surface: var(--curd-white);
+  --color-bg-well: var(--whey-well);
+  --color-border-subtle: var(--stainless-line);
+  --color-border-strong: var(--stainless-strong);
+
+  --color-text-primary: var(--cacao-ink);
+  --color-text-secondary: var(--slate-muted);
+  --color-text-on-accent: #ffffff;
+
+  --color-accent: var(--anthocyanin-plum);
+  --color-accent-hover: var(--anthocyanin-plum-hover);
+  --color-accent-soft: var(--anthocyanin-wash);
+  --color-accent-border: var(--anthocyanin-border);
+
+  --color-verified: var(--culture-sage);
+  --color-verified-soft: var(--culture-wash);
+  --color-verified-border: var(--culture-border);
+
+  --color-caution: var(--amber-caution);
+  --color-caution-soft: var(--amber-wash);
+  --color-caution-border: var(--amber-border);
+
+  --color-danger: var(--crimson-error);
+  --color-danger-soft: var(--crimson-wash);
+
+  --color-chart-stroke: #6b1d4f;
+  --color-chart-fill: rgba(107, 29, 79, 0.22);
+  --color-chart-secondary: #1e6b52;
+  --color-chart-grid: #dce2ea;
+
+  --shadow-sheet: 0 1px 2px rgba(23, 25, 35, 0.05);
+  --focus-ring: 0 0 0 3px rgba(107, 29, 79, 0.32);
+}
+
+[data-theme='dark'] {
+  --color-bg-canvas: var(--chamber-canvas);
+  --color-bg-surface: var(--chamber-surface);
+  --color-bg-well: var(--chamber-well);
+  --color-border-subtle: var(--chamber-line);
+  --color-border-strong: #3b485e;
+
+  --color-text-primary: var(--chamber-ink);
+  --color-text-secondary: var(--chamber-muted);
+  --color-text-on-accent: #140911;
+
+  --color-accent: var(--berry-luminous);
+  --color-accent-hover: var(--berry-luminous-hover);
+  --color-accent-soft: var(--berry-dark-wash);
+  --color-accent-border: #592b49;
+
+  --color-verified: var(--mint-luminous);
+  --color-verified-soft: var(--mint-dark-wash);
+  --color-verified-border: #205243;
+
+  --color-caution: #f0b265;
+  --color-caution-soft: #2b2114;
+  --color-caution-border: #5c4322;
+
+  --color-danger: #f57e8c;
+  --color-danger-soft: #2e151a;
+
+  --color-chart-stroke: #de84be;
+  --color-chart-fill: rgba(222, 132, 190, 0.24);
+  --color-chart-secondary: #4dc99e;
+  --color-chart-grid: #2a3446;
+
+  --shadow-sheet: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --focus-ring: 0 0 0 3px rgba(222, 132, 190, 0.42);
+}

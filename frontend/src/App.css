@@ -1,0 +1,32 @@
+.lab-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-shell__main {
+  flex: 1;
+  max-width: 90rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.lab-workbench {
+  display: grid;
+  grid-template-columns: 24rem minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.lab-workbench__analysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (max-width: 1100px) {
+  .lab-workbench {
+    grid-template-columns: 1fr;
+  }
+}

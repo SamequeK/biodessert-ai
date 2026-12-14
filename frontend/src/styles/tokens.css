@@ -1,0 +1,73 @@
+:root {
+  /* Paleta Base Ancorada na Matéria-Prima (Laticínios, Antocianinas e Culturas Vivas) */
+  --milk-porcelain: #fafbfd;
+  --curd-white: #ffffff;
+  --whey-well: #f1f4f8;
+  --stainless-line: #dce2ea;
+  --stainless-strong: #c3cdd9;
+  --cacao-ink: #171923;
+  --slate-muted: #525d6f;
+
+  --anthocyanin-plum: #6b1d4f;
+  --anthocyanin-plum-hover: #53143c;
+  --anthocyanin-wash: #f9eff5;
+  --anthocyanin-border: #e5bfd6;
+
+  --culture-sage: #1e6b52;
+  --culture-wash: #ebf6f2;
+  --culture-border: #b8dfd1;
+
+  --amber-caution: #9a5b13;
+  --amber-wash: #fdf6ec;
+  --amber-border: #efd7b4;
+
+  --crimson-error: #a61b2b;
+  --crimson-wash: #fdf0f2;
+
+  /* Câmara Fria (Primitivos Escuros) */
+  --chamber-canvas: #0f131a;
+  --chamber-surface: #161c26;
+  --chamber-well: #1e2633;
+  --chamber-line: #2a3446;
+  --chamber-ink: #f2f5f9;
+  --chamber-muted: #9ba6b8;
+  --berry-luminous: #de84be;
+  --berry-luminous-hover: #eba1d1;
+  --berry-dark-wash: #2b1826;
+  --mint-luminous: #4dc99e;
+  --mint-dark-wash: #132a24;
+
+  /* Famílias Tipográficas */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Escala Tipográfica Intencional */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* Escala Espacial (múltiplos de 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Hierarquia de Raios (diferenciados por função, nunca um único raio em tudo) */
+  --radius-sharp: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-sheet: 0.75rem;
+  --radius-pill: 9999px;
+
+  /* Movimento contido e funcional */
+  --transition-ui: 140ms ease;
+}
